@@ -97,6 +97,7 @@ function MyDay() {
           .from("daily_tasks")
           .select("id, title, section, completed")
           .eq("task_date", today())
+          .eq("location_id", (profile!.location_id ?? "") as string)
           .order("section"),
         supabase
           .from("staff_availability")
