@@ -20,21 +20,22 @@ export type Database = {
           currency: string
           id: string
           name: string
-          opening_hours: Json
+          opening_hours: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
           id?: string
           name: string
-          opening_hours?: Json
+          opening_hours?: NonNullable<Json>
         }
         Update: {
           created_at?: string
           currency?: string
           id?: string
           name?: string
-          opening_hours?: Json
+          opening_hours?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -49,6 +50,7 @@ export type Database = {
           task_date: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           business_id: string
@@ -108,6 +110,7 @@ export type Database = {
           unit: string
           unit_cost: number
         }
+        ComputedFields: never
         Insert: {
           avg_daily_usage?: number
           business_id: string
@@ -169,6 +172,7 @@ export type Database = {
           note: string | null
           order_status: string | null
         }
+        ComputedFields: never
         Insert: {
           counted_at?: string
           counted_stock?: number
@@ -203,6 +207,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           business_id: string
@@ -237,6 +242,7 @@ export type Database = {
           read: boolean
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           business_id: string
@@ -291,6 +297,7 @@ export type Database = {
           updated_at: string
           wasted_qty: number
         }
+        ComputedFields: never
         Insert: {
           actual_qty?: number
           expected_demand?: number
@@ -355,6 +362,7 @@ export type Database = {
           plan_date: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -404,6 +412,7 @@ export type Database = {
           price: number
           unit_cost: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           base_daily_demand?: number
@@ -449,6 +458,7 @@ export type Database = {
           staff_role: Database["public"]["Enums"]["staff_role"]
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           business_id?: string | null
@@ -503,6 +513,7 @@ export type Database = {
           status: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           category?: string
@@ -554,6 +565,7 @@ export type Database = {
           revenue: number
           sold_on: string
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           id?: string
@@ -606,6 +618,7 @@ export type Database = {
           status: string
           target_profile_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -662,6 +675,7 @@ export type Database = {
           role: Database["public"]["Enums"]["staff_role"]
           starts_at: string
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           confirmed?: boolean
@@ -720,6 +734,7 @@ export type Database = {
           note: string | null
           profile_id: string
         }
+        ComputedFields: never
         Insert: {
           available?: boolean
           day_of_week: number
@@ -756,6 +771,7 @@ export type Database = {
           reported_by: string | null
           resolved: boolean
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           id?: string
@@ -825,6 +841,7 @@ export type Database = {
           lead_time_days: number
           name: string
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           contact_email?: string | null
@@ -858,6 +875,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -885,6 +903,7 @@ export type Database = {
           reason: string
           recorded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           cost?: number
@@ -956,10 +975,10 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_cafe_manager: { Args: never; Returns: boolean }
-      is_cafe_owner: { Args: never; Returns: boolean }
-      my_business_id: { Args: never; Returns: string }
-      my_profile_id: { Args: never; Returns: string }
+      is_cafe_manager: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_cafe_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
+      my_business_id: { Args: Record<PropertyKey, never>; Returns: string }
+      my_profile_id: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       app_role: "owner" | "manager" | "staff"
