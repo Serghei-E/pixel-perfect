@@ -15,6 +15,13 @@
       "when": 1795781829518,
       "tag": "0001_scope_core_tables_to_cafe_team",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796300717181,
+      "tag": "0002_scope_remaining_tables_and_signup_role",
+      "breakpoints": true
     }
   ]
 }

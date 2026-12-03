@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -36,7 +35,6 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [signupRole, setSignupRole] = useState<AppRole>("manager");
 
   useEffect(() => {
     if (session) void navigate({ to: role === "staff" ? "/my-shifts" : "/" });
@@ -56,7 +54,7 @@ function AuthPage() {
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName, role: signupRole } },
+      options: { data: { full_name: fullName } },
     });
     setBusy(null);
     if (error) toast.error(error.message);
@@ -198,22 +196,7 @@ function AuthPage() {
                       onChange={(e) => setPassword(e.target.value)}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label>Your role</Label>
-                    <Select
-                      value={signupRole}
-                      onValueChange={(v) => setSignupRole(v as AppRole)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="owner">Café owner</SelectItem>
-                        <SelectItem value="manager">Café manager</SelectItem>
-                        <SelectItem value="staff">Staff member</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  <p className="text-xs text-muted-foreground">New accounts join as staff. An owner can change your role in Settings.</p>
                   <Button type="submit" className="w-full" disabled={busy === "signup"}>
                     {busy === "signup" ? <Loader2 className="size-4 animate-spin" /> : null}
                     Create account
