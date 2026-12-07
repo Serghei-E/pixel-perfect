@@ -79,11 +79,9 @@ function Dashboard() {
     queryKey: ["dashboard", date, locationId, locations.length],
     queryFn: async () => {
       const loc = locationId === "all" ? null : locationId;
-      await Promise.all(
-        (loc ? [loc] : locations.map((l: { id: string }) => l.id)).map((id) =>
-          supabase.rpc("ensure_production_plan", { p_location: id, p_date: date }),
-        ),
-      );
+      for (const id of loc ? [loc] : locations.map((l: { id: string }) => l.id)) {
+        await supabase.rpc("ensure_production_plan", { p_location: id, p_date: date });
+      }
       const salesQ = supabase
         .from("sales_records")
         .select("sold_on, quantity, revenue, location_id, products(name, category, unit_cost)")
@@ -140,7 +138,7 @@ function Dashboard() {
         upcoming: byLoc(upcoming.data as never[]),
         ingredients: (ingredients.data ?? []) as never[],
         stockouts: (stockouts.data ?? []).length,
-        recommendations: (recs.data ?? []) as never[],
+        recommendations: (recs.data ?? []).filter((r: { location_id: string }) => !loc || r.location_id === loc) as never[],
       };
     },
   });

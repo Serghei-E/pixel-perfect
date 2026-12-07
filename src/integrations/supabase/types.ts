@@ -964,6 +964,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _build_production_plan: {
+        Args: { p_date: string; p_location: string }
+        Returns: string
+      }
+      _ensure_recommendations: {
+        Args: { p_date: string; p_location: string; p_plan: string }
+        Returns: undefined
+      }
+      _fill_demo_history: { Args: { p_bid: string }; Returns: undefined }
       ensure_production_plan: {
         Args: { p_date: string; p_location: string }
         Returns: string
