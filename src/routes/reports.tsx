@@ -70,30 +70,42 @@ function Reports() {
   const report = useQuery({
     queryKey: ["reports", from, to, locationId, category, staffRole],
     queryFn: async () => {
+      // Supabase returns at most 1000 rows per request, so page through every result.
+      const all = async <T,>(
+        make: () => any,
+      ): Promise<{ data: T[]; error: any }> => {
+        const rows: T[] = [];
+        for (let page = 0; ; page++) {
+          const { data, error } = await make().range(page * 1000, page * 1000 + 999);
+          if (error) return { data: rows, error };
+          rows.push(...((data ?? []) as T[]));
+          if (!data || data.length < 1000) return { data: rows, error: null };
+        }
+      };
       const [sales, waste, shifts, stockouts, items] = await Promise.all([
-        supabase
+        all(() => supabase
           .from("sales_records")
           .select("sold_on, quantity, revenue, location_id, products(name, category, unit_cost)")
           .gte("sold_on", prevFrom)
-          .lte("sold_on", to),
-        supabase
+          .lte("sold_on", to)),
+        all(() => supabase
           .from("waste_records")
           .select("cost, occurred_at, location_id, products(category)")
-          .gte("occurred_at", prevFrom + "T00:00:00"),
-        supabase
+          .gte("occurred_at", prevFrom + "T00:00:00")),
+        all(() => supabase
           .from("shifts")
           .select("starts_at, ends_at, role, location_id, profiles(hourly_cost)")
           .gte("starts_at", prevFrom + "T00:00:00")
-          .lte("starts_at", to + "T23:59:59"),
-        supabase
+          .lte("starts_at", to + "T23:59:59")),
+        all(() => supabase
           .from("stockout_reports")
           .select("reported_at, location_id")
-          .gte("reported_at", prevFrom + "T00:00:00"),
-        supabase
+          .gte("reported_at", prevFrom + "T00:00:00")),
+        all(() => supabase
           .from("production_items")
           .select(
             "planned_qty, actual_qty, sold_qty, products(category), production_plans(plan_date, location_id)",
-          ),
+          )),
       ]);
       const err = [sales, waste, shifts, stockouts, items].find((r) => r.error);
       if (err?.error) throw err.error;
@@ -137,7 +149,9 @@ function Reports() {
     const inCat = (cat?: string | null) => category === "all" || cat === category;
     const inRole = (role: string) => staffRole === "all" || role === staffRole;
 
-    const window_ = (start: string, end: string) => {
+    const today = new Date().toISOString().slice(0, 10);
+    const window_ = (start: string, endRaw: string) => {
+      const end = endRaw > today ? today : endRaw;
       const sales = d.sales.filter(
         (s) => s.sold_on >= start && s.sold_on <= end && inLoc(s.location_id) && inCat(s.products?.category),
       );
@@ -174,8 +188,10 @@ function Reports() {
           (new Date(r.ends_at).getTime() - new Date(r.starts_at).getTime()) / 3600000;
         return s + hours * Number(r.profiles?.hourly_cost ?? 16);
       }, 0);
-      const planned = items.reduce((s, i) => s + Number(i.actual_qty || i.planned_qty), 0);
-      const sold = items.reduce((s, i) => s + Number(i.sold_qty), 0);
+      // Accuracy only for plans where sales are known (past days).
+      const done = items.filter((i) => (i.production_plans?.plan_date ?? "") < today);
+      const planned = done.reduce((s, i) => s + Number(i.actual_qty || i.planned_qty), 0);
+      const sold = done.reduce((s, i) => s + Number(i.sold_qty), 0);
       const accuracy = planned ? Math.min(100, Math.round((sold / planned) * 100)) : 0;
 
       return {
